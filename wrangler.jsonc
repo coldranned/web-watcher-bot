@@ -1,19 +1,28 @@
 {
-    "$schema": "node_modules/wrangler/config-schema.json",
-    "name": "web-watcher-bot",
-    "main": "src/index.ts",
-    "compatibility_date": "2026-11-01",
-    "observability": { "enabled": true },
-    "triggers": {
-        "crons": ["*/5 * * * *"]
-    },
-    "kv_namespaces": [{ "binding": "STORE" }],
-    "vars": {
-        "MODE": "password",
-        "SOURCE_URL": "https://api-outage-zakarpat-energy.inneti.net/api/options?option_key=pw_gpv_nek_comand",
-        "JSON_PATH": "hydra:member.0.data",
-        "MUST_CONTAIN": "6.2",
-        "ANY_OF": "включаємо,відключаємо",
-        "DRY_RUN": "0"
-    }
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "web-watcher-bot",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-11-01",
+	"observability": {
+		"enabled": true
+	},
+	"triggers": {
+		"crons": [
+			"*/5 * * * *"
+		]
+	},
+	"kv_namespaces": [
+		{
+			"binding": "STORE",
+			"id": "c2cab1e37db34cdc815271798259306b"
+		}
+	],
+	"vars": {
+		"MODE": "password",
+		"SOURCE_URL": "https://api-outage-zakarpat-energy.inneti.net/api/options?option_key=pw_gpv_nek_comand",
+		"JSON_PATH": "hydra:member.0.data",
+		"MUST_CONTAIN": "6.2",
+		"ANY_OF": "включаємо,відключаємо",
+		"DRY_RUN": "0"
+	}
 }
