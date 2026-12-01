@@ -1,22 +1,17 @@
-import dotenv from 'dotenv';
-
-dotenv.config({ quiet: true });
-
 const modes = ['chat_ids', 'password'] as const;
 
 export type Mode = typeof modes[number];
 
 export interface Config {
     botToken: string;
+    webhookSecret: string;
     mode: Mode;
     chatIds: number[];
     password: string;
-    subscribersFile: string;
     sourceUrl: string;
     jsonPath: string;
     mustContain: string[];
     anyOf: string[];
-    intervalMinutes: number;
     dryRun: boolean;
 }
 
@@ -28,36 +23,36 @@ function isMode(value: string): value is Mode {
     return (modes as readonly string[]).includes(value);
 }
 
-const mode = process.env.MODE || 'chat_ids';
-if (!isMode(mode)) throw new Error(`MODE must be one of: ${modes.join(', ')}`);
+export default function readConfig(bindings: object): Config {
+    const env = bindings as Record<string, unknown>;
+    const text = (key: string): string => typeof env[key] === 'string' ? env[key].trim() : '';
 
-const chatIds = list(process.env.CHAT_IDS).map(Number);
-if (chatIds.some(id => !Number.isInteger(id))) throw new Error('CHAT_IDS must be comma-separated numbers');
+    const mode = text('MODE') || 'chat_ids';
+    if (!isMode(mode)) throw new Error(`MODE must be one of: ${modes.join(', ')}`);
 
-const sourceUrl = process.env.SOURCE_URL ?? '';
-if (!URL.canParse(sourceUrl)) throw new Error('Fill SOURCE_URL in .env with a full URL');
+    const chatIds = list(text('CHAT_IDS')).map(Number);
+    if (chatIds.some(id => !Number.isInteger(id))) throw new Error('CHAT_IDS must be comma-separated numbers');
 
-const intervalMinutes = Number(process.env.INTERVAL_MINUTES || 5);
-if (!(intervalMinutes > 0)) throw new Error('INTERVAL_MINUTES must be a positive number');
+    const sourceUrl = text('SOURCE_URL');
+    if (!URL.canParse(sourceUrl)) throw new Error('SOURCE_URL must be a full URL');
 
-const config: Config = {
-    botToken: process.env.BOT_TOKEN ?? '',
-    mode,
-    chatIds,
-    password: process.env.PASSWORD ?? '',
-    subscribersFile: process.env.SUBSCRIBERS_FILE || 'data/subscribers.json',
-    sourceUrl,
-    jsonPath: process.env.JSON_PATH ?? '',
-    mustContain: list(process.env.MUST_CONTAIN),
-    anyOf: list(process.env.ANY_OF),
-    intervalMinutes,
-    dryRun: process.env.DRY_RUN === '1'
-};
+    const config: Config = {
+        botToken: text('BOT_TOKEN'),
+        webhookSecret: text('WEBHOOK_SECRET'),
+        mode,
+        chatIds,
+        password: text('PASSWORD'),
+        sourceUrl,
+        jsonPath: text('JSON_PATH'),
+        mustContain: list(text('MUST_CONTAIN')),
+        anyOf: list(text('ANY_OF')),
+        dryRun: text('DRY_RUN') === '1'
+    };
 
-if (!config.dryRun) {
-    if (!config.botToken) throw new Error('Fill BOT_TOKEN in .env');
-    if (config.mode === 'chat_ids' && config.chatIds.length === 0) throw new Error('Fill CHAT_IDS in .env');
-    if (config.mode === 'password' && !config.password) throw new Error('Fill PASSWORD in .env');
+    if (!config.botToken) throw new Error('Set the BOT_TOKEN secret');
+    if (!config.webhookSecret) throw new Error('Set the WEBHOOK_SECRET secret');
+    if (config.mode === 'chat_ids' && config.chatIds.length === 0) throw new Error('Set the CHAT_IDS secret');
+    if (config.mode === 'password' && !config.password) throw new Error('Set the PASSWORD secret');
+
+    return config;
 }
-
-export default config;

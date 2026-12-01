@@ -1,11 +1,12 @@
 {
   "compilerOptions": {
-    "rootDir": "./src",
-    "outDir": "./dist",
-    "module": "nodenext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "target": "esnext",
-    "types": ["node"],
-    "sourceMap": true,
+    "lib": ["esnext"],
+    "types": ["./worker-configuration.d.ts"],
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
@@ -14,7 +15,7 @@
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
     "skipLibCheck": true,
-    "rewriteRelativeImportExtensions": true,
     "erasableSyntaxOnly": true
-  }
+  },
+  "include": ["src", "worker-configuration.d.ts"]
 }
