@@ -36,7 +36,8 @@ DRY_RUN=1 node src/index.ts
 - `CHAT_IDS` — comma-separated chat ids, for `chat_ids` mode
 - `PASSWORD` — subscription password, for `password` mode
 - `SUBSCRIBERS_FILE` — where subscribers are stored, for `password` mode
-- `SOURCE` — a preset name (`zakarpattia`) or any URL
+- `SOURCE_URL` — the page or API to watch
+- `JSON_PATH` — only for JSON responses: dot path to the text, array items by index (`hydra:member.0.data`). Leave empty for HTML or plain text
 - `MUST_CONTAIN` — a line must contain all of these words
 - `ANY_OF` — a line must contain at least one of these words
 - `INTERVAL_MINUTES` — how often to check, default 5
@@ -45,6 +46,24 @@ Words are matched as whole words, case-insensitive: `6.2` matches `6.1, 6.2 че
 
 Lines that are already on the page at startup are not sent.
 
-## Add a preset
+## Examples
 
-Add an entry to `presets` in `src/sources.ts`: the `url` and an `extract` function that turns the response into text.
+Zakarpattia outage schedule, queue 6.2 (the defaults in `.env.example`):
+
+```
+SOURCE_URL=https://api-outage-zakarpat-energy.inneti.net/api/options?option_key=pw_gpv_nek_comand
+JSON_PATH=hydra:member.0.data
+MUST_CONTAIN=6.2
+ANY_OF=включаємо,відключаємо
+```
+
+Any HTML page:
+
+```
+SOURCE_URL=https://example.com/news
+JSON_PATH=
+MUST_CONTAIN=release
+ANY_OF=
+```
+
+To support a new kind of source, change `fetchLines` in `src/sources.ts`: it only has to return a list of text lines.

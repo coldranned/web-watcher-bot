@@ -1,23 +1,30 @@
-interface Preset {
-    url: string;
-    extract: (body: string) => string;
+import type { Config } from './config.ts';
+
+function pick(json: unknown, path: string): string {
+    const value = path.split('.').reduce<unknown>(
+        (node, key) => (node as Record<string, unknown> | null | undefined)?.[key],
+        json
+    );
+    if (value === undefined || value === null) throw new Error(`Nothing found at JSON_PATH ${path}`);
+    return typeof value === 'string' ? value : JSON.stringify(value);
 }
 
-const presets: Record<string, Preset> = {
-    zakarpattia: {
-        url: 'https://api-outage-zakarpat-energy.inneti.net/api/options?option_key=pw_gpv_nek_comand',
-        extract: body => {
-            const json = JSON.parse(body);
-            return (json['hydra:member'] ?? json)[0]?.data ?? '';
-        }
+const entities: Record<string, string> = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+
+function decodeEntity(match: string, code: string): string {
+    if (code.startsWith('#')) {
+        const point = code[1]?.toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+        return Number.isNaN(point) ? match : String.fromCodePoint(point);
     }
-};
+    return entities[code.toLowerCase()] ?? match;
+}
 
 function toLines(text: string): string[] {
     return text
-        .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, '')
-        .replace(/<br\s*\/?>|<\/(p|div|li|tr|h\d)>/gi, '\n')
+        .replace(/<(head|script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+        .replace(/<br\s*\/?>|<\/(p|div|li|tr|td|th|h\d|section|article|header|footer)>/gi, '\n')
         .replace(/<[^>]+>/g, '')
+        .replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, decodeEntity)
         .split('\n')
         .map(line => line.trim())
         .filter(Boolean);
@@ -36,8 +43,7 @@ async function download(url: string, attempts = 3): Promise<string> {
     }
 }
 
-export default async function fetchLines(source: string): Promise<string[]> {
-    const preset = presets[source];
-    const body = await download(preset ? preset.url : source);
-    return toLines(preset ? preset.extract(body) : body);
+export default async function fetchLines({ sourceUrl, jsonPath }: Pick<Config, 'sourceUrl' | 'jsonPath'>): Promise<string[]> {
+    const body = await download(sourceUrl);
+    return toLines(jsonPath ? pick(JSON.parse(body), jsonPath) : body);
 }

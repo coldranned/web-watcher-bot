@@ -8,7 +8,7 @@ import loadSubscribers from './subscribers.ts';
 const findNew = createWatcher(config);
 
 if (config.dryRun) {
-    const lines = await fetchLines(config.source);
+    const lines = await fetchLines(config);
     const matched = findNew(lines);
     console.log(`Downloaded ${lines.length} lines, matched ${matched.length}:`);
     console.log(matched.join('\n'));
@@ -57,7 +57,7 @@ let ready = false;
 
 async function check(): Promise<void> {
     try {
-        const fresh = findNew(await fetchLines(config.source));
+        const fresh = findNew(await fetchLines(config));
         if (!ready) {
             ready = true;
             return;
@@ -77,7 +77,7 @@ async function check(): Promise<void> {
 
 await check();
 const timer = setInterval(check, config.intervalMinutes * 60 * 1000);
-console.log(`Watching ${config.source} every ${config.intervalMinutes} min, mode: ${config.mode}`);
+console.log(`Watching ${config.sourceUrl} every ${config.intervalMinutes} min, mode: ${config.mode}`);
 
 function shutdown(signal: string): void {
     clearInterval(timer);

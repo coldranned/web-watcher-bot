@@ -12,7 +12,8 @@ export interface Config {
     chatIds: number[];
     password: string;
     subscribersFile: string;
-    source: string;
+    sourceUrl: string;
+    jsonPath: string;
     mustContain: string[];
     anyOf: string[];
     intervalMinutes: number;
@@ -33,6 +34,9 @@ if (!isMode(mode)) throw new Error(`MODE must be one of: ${modes.join(', ')}`);
 const chatIds = list(process.env.CHAT_IDS).map(Number);
 if (chatIds.some(id => !Number.isInteger(id))) throw new Error('CHAT_IDS must be comma-separated numbers');
 
+const sourceUrl = process.env.SOURCE_URL ?? '';
+if (!URL.canParse(sourceUrl)) throw new Error('Fill SOURCE_URL in .env with a full URL');
+
 const intervalMinutes = Number(process.env.INTERVAL_MINUTES || 5);
 if (!(intervalMinutes > 0)) throw new Error('INTERVAL_MINUTES must be a positive number');
 
@@ -42,7 +46,8 @@ const config: Config = {
     chatIds,
     password: process.env.PASSWORD ?? '',
     subscribersFile: process.env.SUBSCRIBERS_FILE || 'data/subscribers.json',
-    source: process.env.SOURCE || 'zakarpattia',
+    sourceUrl,
+    jsonPath: process.env.JSON_PATH ?? '',
     mustContain: list(process.env.MUST_CONTAIN),
     anyOf: list(process.env.ANY_OF),
     intervalMinutes,
